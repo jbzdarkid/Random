@@ -31,27 +31,27 @@ for tournament_id in TOURNAMENTS:
     if player.name not in data:
       data[player.name] = {
         'region': region,
-        'Winter': 0,
-        'Spring': 0,
-        'Summer': 0,
         'total_wins': 0,
       }
 
   swiss = [stage for stage in tournament.stages if stage.name.startswith('Swiss')][0]
   for standing in swiss.standings:
     player_name = standing.team.name
-    data[player_name][season] += standing.set_wins
+    data[player_name][season] = [standing.set_wins, standing.set_losses]
     data[player_name]['total_wins'] += standing.set_wins
 
   top8 = [stage for stage in tournament.stages if stage.name == 'Top 8'][0]
   for match in top8.raw_matches:
     if match['top']['winner']:
       winner = match['top']['team']['name']
+      loser = match['bottom']['team']['name']
     elif match['bottom']['winner']:
       winner = match['bottom']['team']['name']
+      loser = match['top']['team']['name']
     else:
       continue # The qualifiers only played the "first round" of the top 8 bracket, because the top 4 went to the championship.
-    data[winner][season] += 1
+    data[winner][season][0] += 1
+    data[loser][season][1] += 1
     data[winner]['total_wins'] += 1
 
 def sort_key(player_name):
@@ -66,7 +66,10 @@ for region in ['Americas', 'Europe', 'Asia']:
       player = data[player_name]
       if player['region'] != region:
         continue
-      row = (player_name, player['Winter'], player['Spring'], player['Summer'], player['total_wins'])
+      winter = f'{player["Winter"][0]}-{player["Winter"][1]}' if 'Winter' in player else ''
+      spring = f'{player["Spring"][0]}-{player["Spring"][1]}' if 'Spring' in player else ''
+      summer = f'{player["Summer"][0]}-{player["Summer"][1]}' if 'Summer' in player else ''
+      row = (player_name, winter, spring, summer, player['total_wins'])
       f.write('\t'.join(map(str, row)) + '\n')
 
 with Path('out-combined.tsv').open('w', encoding='utf-8') as f:
@@ -74,5 +77,8 @@ with Path('out-combined.tsv').open('w', encoding='utf-8') as f:
   f.write('\t'.join(row) + '\n')
   for player_name in sorted_players:
     player = data[player_name]
-    row = (player_name, player['Winter'], player['Spring'], player['Summer'], player['total_wins'])
+    winter = f'{player["Winter"][0]}-{player["Winter"][1]}' if 'Winter' in player else ''
+    spring = f'{player["Spring"][0]}-{player["Spring"][1]}' if 'Spring' in player else ''
+    summer = f'{player["Summer"][0]}-{player["Summer"][1]}' if 'Summer' in player else ''
+    row = (player_name, winter, spring, summer, player['total_wins'])
     f.write('\t'.join(map(str, row)) + '\n')

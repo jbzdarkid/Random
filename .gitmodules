@@ -4,3 +4,6 @@
 [submodule "srcom/SpeedrunBot"]
 	path = srcom/SpeedrunBot
 	url = https://github.com/jbzdarkid/SpeedrunBot
+[submodule "Battlefy-Toolkit"]
+	path = Battlefy-Toolkit
+	url = https://github.com/IPLSplatoon/Battlefy-Toolkit.git
